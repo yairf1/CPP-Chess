@@ -5,6 +5,7 @@ in order to read and write information from and to the Backend
 */
 
 #include "Pipe.h"
+#include "game_management/board.h"
 #include <iostream>
 #include <thread>
 
@@ -13,11 +14,12 @@ using std::endl;
 using std::string;
 
 
-void main()
+int main()
 {
 	srand(time_t(NULL));
 
-	
+	Board board;
+
 	Pipe p;
 	bool isConnect = p.connect();
 	
@@ -31,22 +33,23 @@ void main()
 		if (ans == "0")
 		{
 			cout << "trying connect again.." << endl;
-			Sleep(5000);
+			Sleep(2000);
 			isConnect = p.connect();
 		}
 		else 
 		{
 			p.close();
-			return;
+			return 0;
 		}
 	}
 	
 
 	char msgToGraphics[1024];
 	// msgToGraphics should contain the board string accord the protocol
-	// YOUR CODE
+	
+	std::string boardString =  board.getBoardString();
 
-	strcpy_s(msgToGraphics, "rnbkqbnrpppppppp################################PPPPPPPPRNBKQBNR1"); // just example...
+	strcpy_s(msgToGraphics, boardString.c_str()); // just example...
 	
 	p.sendMessageToGraphics(msgToGraphics);   // send the board string
 
@@ -58,15 +61,11 @@ void main()
 		// should handle the string the sent from graphics
 		// according the protocol. Ex: e2e4           (move e2 to e4)
 		
-		// YOUR CODE
-		strcpy_s(msgToGraphics, "YOUR CODE"); // msgToGraphics should contain the result of the operation
+		short resultNum = board.move(msgFromGraphics);
 
-		/******* JUST FOR EREZ DEBUGGING ******/
-		int r = rand() % 10; // just for debugging......
-		msgToGraphics[0] = (char)(1 + '0');
-		msgToGraphics[1] = 0;
-		/******* JUST FOR EREZ DEBUGGING ******/
+		std::string result = std::to_string(resultNum);
 
+		strcpy_s(msgToGraphics, result.c_str()); // msgToGraphics should contain the result of the operation
 
 		// return result to graphics		
 		p.sendMessageToGraphics(msgToGraphics);   
@@ -76,4 +75,6 @@ void main()
 	}
 
 	p.close();
+
+	return 0;
 }

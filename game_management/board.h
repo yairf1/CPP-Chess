@@ -43,7 +43,7 @@ private:
     void movePiece(const short& src, const short& dest);
     
 public:
-    Board(m_player currentTurn = m_player::white, string boardString = "RNBKQBNRPPPPPPPP################################pppppppprnbqkbnr0 " );
+    Board(m_player currentTurn = m_player::white, string boardString = "RNBKQBNRPPPPPPPP################################pppppppprnbqkbnr0" );
     ~Board();
     
     // move the piece after validations and return the code or dont move and return err code

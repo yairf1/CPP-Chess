@@ -7,7 +7,7 @@ set(CMAKE_CXX_STANDARD 17)
 include_directories(.)
 
 add_executable(app
-    Test.cpp
+    Source.cpp
     game_management/board.cpp
     game_management/piece.cpp
     game_management/king.cpp

@@ -62,3 +62,14 @@ Pawn::PawnMoveType Pawn::getMoveType(const short src, const short dest) const{
 
     return PawnMoveType::error;
 }
+
+bool Pawn::isAttacking(short src, short dest)
+{
+    int srcRow = src / 8;
+    int srcCol = src % 8;
+
+    int destRow = dest / 8;
+    int destCol = dest % 8;
+
+    return abs(srcCol - destCol) == 1 && abs(srcRow - destRow) == 1;
+}

@@ -123,11 +123,7 @@ short Board::move(string command){
 // for all methods if not valid return the required code, if valid return valid_move code
 
     bool Board::isInTheBoard(const short& src, const short& dest) const{
-        if (src >= 0 && src < 64 && dest >= 0 && dest < 64)
-        {
-            return true;
-        }
-        return false;
+        return (src >= 0 && src < 64 && dest >= 0 && dest < 64);
     }
 
     bool Board::isDestSelfOccupied(const short& dest) const{
@@ -157,7 +153,7 @@ short Board::move(string command){
     }
 
     bool Board::isDestSameAsSrc(const short& src, const short& dest) const{
-        return src == dest ? true : false;
+        return src == dest;
     }
 
     bool Board::isEnemyPiece(const short& dest) const{
@@ -181,7 +177,8 @@ short Board::move(string command){
     bool Board::isKingInCheck(const short& dest, Piece* piece) const{
         short kingPos = getKingPos(currentTurn == m_player::white ? m_player::black : m_player::white);
 
-        if (piece->isMoveValid(dest, kingPos) && !this->isMoveBlocked(piece->getPath(dest, kingPos), dest)){
+        bool isPawn = m_boardString[dest] == 'p' || m_boardString[dest] == 'P';
+        if ((piece->isMoveValid(dest, kingPos) || (isPawn && Pawn::isAttacking(dest, kingPos))) && !this->isMoveBlocked(piece->getPath(dest, kingPos), dest)){
             return true;
         }
 
@@ -232,9 +229,10 @@ short Board::move(string command){
             for (auto &&square : path)
             {
                 auto piecePath = piece->getPath(i, square);
+                bool isPawn = destPiece == 'p' || destPiece == 'P';
 
                 if(tmpBoard.currentTurn == m_player::white && std::isupper(destPiece)){
-                    if (piece->isMoveValid(i, square) && !tmpBoard.isMoveBlocked(piecePath, dest) && !tmpBoard.isSelfCheck(i, square))
+                    if (((!isPawn && piece->isMoveValid(i, kingPos)) || (isPawn && Pawn::isAttacking(dest, kingPos))) && !tmpBoard.isMoveBlocked(piecePath, dest) && !tmpBoard.isSelfCheck(i, square))
                     {
                         delete piece;
                         piece = nullptr;
@@ -243,7 +241,7 @@ short Board::move(string command){
                 }
 
                 if(tmpBoard.currentTurn == m_player::black && std::islower(destPiece)){
-                    if (piece->isMoveValid(i, square) && !tmpBoard.isMoveBlocked(piecePath, dest) && !tmpBoard.isSelfCheck(i, square))
+                    if (((!isPawn && piece->isMoveValid(i, kingPos)) || (isPawn && Pawn::isAttacking(dest, kingPos))) && !tmpBoard.isMoveBlocked(piecePath, dest) && !tmpBoard.isSelfCheck(i, square))
                     {
                         delete piece;
                         piece = nullptr;
@@ -296,11 +294,12 @@ short Board::move(string command){
             char square = tmpBoardString[i];
             if (square == '#') continue;
             piece = createPiece(square);
+            bool isPawn = square == 'p' || square == 'P';
             auto piecePath = piece->getPath(i, kingPos);
 
             // for white player check black pieces by checking if lower case
             if (currentTurn == m_player::white && islower(square)){
-                if (piece->isMoveValid(i, kingPos) && !tmpBoard.isMoveBlocked(piecePath, kingPos)){
+                if (((!isPawn && piece->isMoveValid(i, kingPos)) || (isPawn && Pawn::isAttacking(i, kingPos))) && !tmpBoard.isMoveBlocked(piecePath, kingPos)){
                     delete piece;
                     piece = nullptr;
                     return true;
@@ -309,7 +308,7 @@ short Board::move(string command){
 
             // for black player check white pieces by checking if upper case
             if (currentTurn == m_player::black && isupper(square)){
-                if (piece->isMoveValid(i, kingPos) && !tmpBoard.isMoveBlocked(piecePath, kingPos)){
+                if (((!isPawn && piece->isMoveValid(i, kingPos)) || (isPawn && Pawn::isAttacking(i, kingPos))) && !tmpBoard.isMoveBlocked(piecePath, kingPos)){
                     delete piece;
                     piece = nullptr;
                     return true;
