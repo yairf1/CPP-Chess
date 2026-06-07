@@ -156,7 +156,7 @@ short Board::move(string command){
         return src == dest;
     }
 
-    bool Board::isEnemyPiece(const short& dest) const{
+    bool Board::isOccupiedByEnemyPiece(const short& dest) const{
         char destPiece = m_boardString[dest];
 
         if (destPiece == '#'){
@@ -272,7 +272,7 @@ short Board::move(string command){
             return false;
         }
 
-        if ( isEnemyPiece(dest)) {
+        if ( isOccupiedByEnemyPiece(dest)) {
             return false;
         }
 
@@ -327,6 +327,7 @@ short Board::move(string command){
         Pawn p;
         bool result;
         int srcRow = src / 8;
+        int destRow = dest / 8;
         // for each move type check if valid
         switch (p.getMoveType(src, dest)){
             case Pawn::PawnMoveType::first:
@@ -336,11 +337,23 @@ short Board::move(string command){
                 break;
             case Pawn::PawnMoveType::normal:
                 // check there isnt an enemy in dest
-                result = !isEnemyPiece(dest);
+                if(isOccupiedByEnemyPiece(dest)){
+                    result = false;
+                    break;
+                }
+                // check if moving in the right direction
+                if (currentTurn == m_player::white) result = (destRow - srcRow == 1);
+                if (currentTurn == m_player::black) result = (destRow - srcRow == -1);
                 break;
             case Pawn::PawnMoveType::capture:
                 // check if there is an enemy to capture in dest
-                result = isEnemyPiece(dest);
+                if(!isOccupiedByEnemyPiece(dest)){
+                    result = false;
+                    break;
+                }
+                // check if moving in the right direction
+                if (currentTurn == m_player::white) result = (destRow - srcRow == 1);
+                if (currentTurn == m_player::black) result = (destRow - srcRow == -1);
                 break;
             case Pawn::PawnMoveType::error:
                 result = false;

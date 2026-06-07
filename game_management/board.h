@@ -27,7 +27,7 @@ private:
     bool isSrcSelfFree(const short& src) const;
     bool isDestSameAsSrc(const short& src, const short& dest) const;
     
-    bool isEnemyPiece(const short& dest) const;
+    bool isOccupiedByEnemyPiece(const short& dest) const;
     bool isKingInCheck(const short& dest, Piece* piece) const;
     bool isCheckmate(const vector <short>& path, const short& src, const short& dest, Piece* piece) const;
     bool isMoveBlocked(const vector <short>& path, const short& dest) const;
